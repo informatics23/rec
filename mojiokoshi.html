@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>リアルタイム文字起こし</title>
+<style>
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --fg:#1d2321; --muted:#6b7570; --line:#dfe3e0;
+  --accent:#0f7a5c; --rec:#d23b3b; --interim:#8a948f;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#111514; --surface:#1a201e; --fg:#e8ecea; --muted:#94a09a; --line:#2b3330;
+    --accent:#3fc59c; --rec:#ff6b6b; --interim:#7d8984; color-scheme:dark; }
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--fg);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
+  display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top,0) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));
+}
+header{display:flex;align-items:center;gap:10px;padding-block:12px;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;flex:1}
+.status{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.on .dot{background:var(--rec);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.on .dot{animation:none}}
+.settings{display:flex;flex-wrap:wrap;gap:8px;padding-block:10px;font-size:13px;color:var(--muted)}
+select,button{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+#log{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-block:8px}
+.entry{padding:8px 0;border-bottom:1px solid var(--line)}
+.entry time{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.entry p{margin:0;white-space:pre-wrap;word-break:break-word}
+.live p{color:var(--interim)}
+.live p .fin{color:var(--fg)}
+.empty{color:var(--muted);font-size:14px;padding:24px 0}
+.msg{font-size:13px;color:var(--rec);min-height:1.2em}
+footer{
+  display:flex;gap:8px;align-items:center;
+  padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);background:var(--bg);
+}
+#mic{flex:1;border:none;border-radius:999px;padding:14px;font-size:17px;font-weight:600;
+  background:var(--accent);color:#fff}
+#mic.on{background:var(--rec)}
+footer button.sub{padding:12px 14px}
+body.big #log{font-size:22px}
+.cfg{font-size:13px;color:var(--muted);padding-bottom:8px}
+.cfg summary{cursor:pointer;padding:4px 0}
+.cfg label{display:block;margin-top:6px}
+input{font:inherit;font-size:16px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+.cfg input{display:block;margin-top:2px}
+.cfg button{margin-top:8px}
+.meeting{display:flex;gap:8px;padding-bottom:6px}
+.meeting input{flex:1}
+#drive{background:var(--accent);color:#fff;border:none;white-space:nowrap}
+#drive:disabled{opacity:.5}
+.msg.ok{color:var(--accent)}
+.links{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;padding-bottom:6px}
+.links a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>文字起こし</h1>
+  <div class="status" id="status"><span class="dot"></span><span id="statusText">待機中</span></div>
+</header>
+
+<div class="settings">
+  <label>言語
+    <select id="lang">
+      <option value="ja-JP">日本語</option>
+      <option value="en-US">English</option>
+    </select>
+  </label>
+  <button id="size" type="button">文字を大きく</button>
+  <button id="dl" type="button">.txt保存</button>
+</div>
+<details class="cfg" id="cfg">
+  <summary>Googleドライブ連携の設定</summary>
+  <label>ウェブアプリURL<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+  <label>合言葉 (APP_TOKEN)<input id="gasToken" type="password" autocomplete="off"></label>
+  <button id="saveCfg" type="button">設定を保存</button>
+</details>
+<div class="meeting">
+  <input id="title" type="text" placeholder="会議名（例：学年会議）">
+  <button id="drive" type="button">ドライブに保存＋議事録</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="links" id="links" hidden></div>
+
+<main id="log" aria-live="polite">
+  <div class="empty" id="empty">「開始」を押して話しかけてください。音声は保存されず、文字だけが残ります。</div>
+</main>
+
+<footer>
+  <button class="sub" id="clear" type="button">消去</button>
+  <button id="mic" type="button">● 開始</button>
+  <button class="sub" id="copy" type="button">コピー</button>
+</footer>
+
+<script>
+(() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const $ = id => document.getElementById(id);
+  const log = $('log'), mic = $('mic'), msg = $('msg');
+  const entries = [];          // {time, text}
+  let rec = null, running = false, sessionStart = null;
+  let sessionFinal = '', sessionInterim = '', liveEl = null, wakeLock = null;
+
+  if (!SR) {
+    say('このブラウザは音声認識に対応していません。iPhoneでは Safari(iOS 14.5以降)で開いてください。');
+    mic.disabled = true;
+    return;
+  }
+
+  const fmt = d => d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+  // 端末内の保存(設定と、再読み込みしても消えないよう下書き)。使えない環境でも動くようにtry/catch
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch(_) { return null; } },
+    set(k,v){ try { localStorage.setItem(k,v); } catch(_){} },
+    del(k){ try { localStorage.removeItem(k); } catch(_){} },
+  };
+  const saveDraft = () => store.set('mojiokoshi.draft', JSON.stringify(entries.map(e => ({t:e.time.toISOString(), x:e.text}))));
+  function say(text, ok){ msg.textContent = text; msg.className = 'msg' + (ok ? ' ok' : ''); }
+
+  function appendEntry(time, text){
+    const el = document.createElement('div');
+    el.className = 'entry';
+    const t = document.createElement('time'); t.textContent = fmt(time);
+    const p = document.createElement('p'); p.textContent = text;
+    el.append(t, p);
+    if (liveEl) log.insertBefore(el, liveEl); else log.appendChild(el);
+    $('empty').hidden = true;
+    scrollDown();
+  }
+
+  function setStatus(on, text){
+    $('status').classList.toggle('on', on);
+    $('statusText').textContent = text;
+    mic.classList.toggle('on', on);
+    mic.textContent = on ? '■ 停止' : '● 開始';
+  }
+
+  function scrollDown(){ log.scrollTop = log.scrollHeight; }
+
+  function renderLive(){
+    if (!liveEl){
+      liveEl = document.createElement('div');
+      liveEl.className = 'entry live';
+      liveEl.innerHTML = '<time></time><p></p>';
+      log.appendChild(liveEl);
+      $('empty').hidden = true;
+    }
+    liveEl.querySelector('time').textContent = fmt(sessionStart) + '  認識中…';
+    const p = liveEl.querySelector('p');
+    p.textContent = '';
+    const f = document.createElement('span'); f.className = 'fin'; f.textContent = sessionFinal;
+    p.append(f, document.createTextNode(sessionInterim));
+    scrollDown();
+  }
+
+  // 1回の認識セッションの結果を確定ログに移す
+  function commitSession(){
+    const text = (sessionFinal + sessionInterim).trim();
+    if (liveEl){ liveEl.remove(); liveEl = null; }
+    if (text){
+      entries.push({time: sessionStart, text});
+      appendEntry(sessionStart, text);
+      saveDraft();
+    }
+    sessionFinal = sessionInterim = '';
+  }
+
+  function startSession(){
+    rec = new SR();
+    rec.lang = $('lang').value;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    sessionStart = new Date();
+
+    rec.onresult = e => {
+      // iOS Safariは結果が累積して届くことがあるため、毎回 results 全体から組み立て直す
+      let fin = '', mid = '';
+      for (let i = 0; i < e.results.length; i++){
+        const r = e.results[i];
+        if (r.isFinal) fin += r[0].transcript; else mid += r[0].transcript;
+      }
+      sessionFinal = fin; sessionInterim = mid;
+      renderLive();
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+        say('マイクまたは音声認識が許可されていません。設定 > Safari > マイク、および 設定 > Siri(音声入力)を確認してください。');
+        running = false;
+      } else if (e.error !== 'no-speech' && e.error !== 'aborted'){
+        say('エラー: ' + e.error);
+      }
+    };
+    rec.onend = () => {
+      commitSession();
+      if (running){
+        // iOSは無音が続くと自動終了するので、停止を押すまで再開し続ける
+        setTimeout(() => { if (running) startSession(); }, 250);
+      } else {
+        setStatus(false, '待機中');
+      }
+    };
+    try { rec.start(); } catch(err){ say('開始できませんでした: ' + err.message); }
+  }
+
+  async function keepAwake(on){
+    try{
+      if (on && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+      else if (!on && wakeLock){ await wakeLock.release(); wakeLock = null; }
+    }catch(_){}
+  }
+
+  mic.addEventListener('click', () => {
+    say('');
+    if (running){
+      running = false;
+      try { rec && rec.stop(); } catch(_){}
+      keepAwake(false);
+    } else {
+      running = true;
+      setStatus(true, '聞き取り中');
+      startSession();
+      keepAwake(true);
+    }
+  });
+
+  $('lang').addEventListener('change', () => {
+    if (running){ try{ rec.stop(); }catch(_){} } // onendで新しい言語のまま再開
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && running){ running = false; try{ rec.stop(); }catch(_){} keepAwake(false); }
+  });
+
+  const allText = () => entries.map(e => `[${fmt(e.time)}] ${e.text}`).join('\n');
+
+  $('copy').addEventListener('click', async () => {
+    const t = allText();
+    if (!t){ say('コピーする内容がありません。'); return; }
+    try { await navigator.clipboard.writeText(t); say('コピーしました。', true); }
+    catch(_){
+      const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); ta.remove(); say('コピーしました。', true);
+    }
+  });
+
+  $('dl').addEventListener('click', () => {
+    const t = allText();
+    if (!t){ say('保存する内容がありません。'); return; }
+    const blob = new Blob([t], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    const d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = `mojiokoshi_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.txt`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  let clearArmed = false;
+  $('clear').addEventListener('click', () => {
+    if (!clearArmed){ clearArmed = true; $('clear').textContent = '本当に?'; setTimeout(()=>{clearArmed=false;$('clear').textContent='消去';},2500); return; }
+    entries.length = 0;
+    store.del('mojiokoshi.draft');
+    $('links').hidden = true;
+    log.querySelectorAll('.entry:not(.live)').forEach(el => el.remove());
+    $('empty').hidden = !!liveEl;
+    clearArmed = false; $('clear').textContent = '消去';
+  });
+
+  // ---- Googleドライブ連携 ----
+  $('gasUrl').value = store.get('mojiokoshi.gasUrl') || '';
+  $('gasToken').value = store.get('mojiokoshi.gasToken') || '';
+  if (!$('gasUrl').value) $('cfg').open = true;
+  $('saveCfg').addEventListener('click', () => {
+    store.set('mojiokoshi.gasUrl', $('gasUrl').value.trim());
+    store.set('mojiokoshi.gasToken', $('gasToken').value.trim());
+    $('cfg').open = false;
+    say('設定を保存しました。', true);
+  });
+
+  // 前回の下書きを復元
+  try {
+    const d = JSON.parse(store.get('mojiokoshi.draft') || '[]');
+    d.forEach(o => { const time = new Date(o.t); entries.push({time, text:o.x}); appendEntry(time, o.x); });
+    if (d.length) say('前回の文字起こしを復元しました。不要なら「消去」してください。', true);
+  } catch(_){}
+
+  function stopAndWait(){
+    return new Promise(resolve => {
+      if (!running || !rec){ resolve(); return; }
+      running = false;
+      keepAwake(false);
+      const prev = rec.onend;
+      rec.onend = () => { prev(); resolve(); };
+      try { rec.stop(); } catch(_) { resolve(); }
+    });
+  }
+
+  $('drive').addEventListener('click', async () => {
+    const url = $('gasUrl').value.trim(), token = $('gasToken').value.trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url) || !token){
+      $('cfg').open = true;
+      say('先に「Googleドライブ連携の設定」でウェブアプリURLと合言葉を入力してください。');
+      return;
+    }
+    await stopAndWait();
+    const text = allText();
+    if (!text){ say('保存する文字起こしがありません。'); return; }
+
+    const btn = $('drive');
+    btn.disabled = true; btn.textContent = '作成中…';
+    say('ドライブに保存して議事録を作成しています（30秒ほどかかることがあります）', true);
+    $('links').hidden = true;
+    try {
+      // text/plain で送るとApps Scriptでもブラウザの事前確認(CORS)が不要になる
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify({
+          token, text,
+          title: $('title').value.trim(),
+          startedAt: entries[0].time.toISOString(),
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || '保存に失敗しました');
+      const links = $('links');
+      links.innerHTML = '';
+      [['議事録を開く', data.docUrl], ['文字起こし(.txt)', data.txtUrl]].forEach(([label, href]) => {
+        const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label;
+        links.appendChild(a);
+      });
+      links.hidden = false;
+      say(data.aiError ? '保存しました。ただし要約に失敗しました：' + data.aiError : '保存しました。議事録を作成しました。', !data.aiError);
+    } catch (err) {
+      say('送信できませんでした：' + err.message + '（URL・合言葉・デプロイ設定「全員」を確認してください）');
+    } finally {
+      btn.disabled = false; btn.textContent = 'ドライブに保存＋議事録';
+    }
+  });
+
+  $('size').addEventListener('click', () => {
+    const big = document.body.classList.toggle('big');
+    $('size').textContent = big ? '文字を小さく' : '文字を大きく';
+  });
+})();
+</script>
+</body>
+</html>
