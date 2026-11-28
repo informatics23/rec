@@ -324,12 +324,42 @@ main{position:relative;padding-bottom:14px;overflow-y:auto;min-height:0}
 .pcount{margin:8px 2px 4px;font-weight:900;font-size:16px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}
 .pchips span{background:var(--card);border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700}
+/* しんかんせん あて：でんしゃを うえ、ちずを したに おおきく */
+#choices.skmapbox{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:10px;align-items:stretch}
+#choices.skmapbox .skside{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 16px;padding:8px 14px;text-align:left}
+#choices.skmapbox .skside img{width:auto;height:clamp(48px,9vh,84px);aspect-ratio:auto;max-width:55%}
+#choices.skmapbox .skside b{font-size:clamp(18px,2.6vw,26px)}
+#choices.skmapbox .skmap{padding:4px}
+#choices.skmapbox .skmap svg{width:100%;height:100%}
+.dmap svg{max-height:64vh}
+.lab.big{font-size:inherit}
+#choices.skmapbox .skmap{overflow:auto;align-content:center}
+#choices.skmapbox .skmap .pcount,#choices.skmapbox .skmap .pchips{display:none}
+.dmap{height:min(56vh,520px)}
+.dmap>svg{width:100%;height:100%;max-height:none}
+#choices.skmapbox .skmap svg{width:100%;height:100%}
+/* ホームボタンを おおきく、とじる→もどる */
+.app{grid-template-rows:84px 1fr}
+#homeBtn{width:auto;height:64px;padding:0 18px 0 14px;border-radius:20px;display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;background:var(--sun);color:#3a2a00;box-shadow:0 5px 0 var(--sun-d)}
+#homeBtn svg{width:34px;height:34px}
+.x.back{width:auto;height:56px;padding:0 18px 0 12px;border-radius:18px;display:flex;align-items:center;gap:4px;font-weight:900;font-size:19px;background:var(--sun);color:#3a2a00;box-shadow:0 4px 0 var(--sun-d)}
+.x.back svg{width:24px;height:24px}
+.dhead{grid-template-columns:auto minmax(0,1fr) 56px auto}
+@media(max-width:600px){.app{grid-template-rows:72px 1fr}#homeBtn{height:56px;padding:0 12px 0 10px;font-size:17px}#homeBtn svg{width:28px;height:28px}header h1{font-size:14px}.x.back{height:48px;font-size:16px;padding:0 12px 0 8px}.dhead{grid-template-columns:auto minmax(0,1fr) 48px auto}}
+.dmap{height:auto}
+.dmap>svg{height:min(56vh,520px)!important}
+.dmap>svg,#choices.skmapbox .skmap>svg{touch-action:none;cursor:grab}
+.dmap{position:relative}
+.mz{position:absolute;right:8px;top:8px;display:grid;gap:6px;z-index:2}
+.mz button{width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:0 3px 0 #0002;font-size:24px;font-weight:900;line-height:1;display:grid;place-items:center}
+#choices.skmapbox .skmap{display:block;position:relative}
+#choices.skmapbox .skmap>svg{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
 <div class="app">
  <header>
-  <button class="ib hide" id="homeBtn" aria-label="ホームへ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/></svg></button>
+  <button class="ib hide" id="homeBtn" aria-label="ホームへ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/></svg><span>ホーム</span></button>
   <h1 id="ttl">にっぽんの でんしゃと えき</h1>
   <div class="stars" aria-label="あつめた ほし"><svg viewBox="0 0 24 24"><path fill="#ffc93c" stroke="#e9a800" stroke-width="1.5" stroke-linejoin="round" d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z"/></svg><span id="starN">0</span></div>
   <button class="ib" id="muteBtn" aria-label="おとの オン・オフ" aria-pressed="false"></button>
@@ -361,7 +391,7 @@ main{position:relative;padding-bottom:14px;overflow-y:auto;min-height:0}
   <section class="screen play" id="quiz">
    <div class="q"><div class="qf none"></div><p id="qQ"></p><button class="say" data-say aria-label="もういちど きく"></button></div>
    <div class="choices tc" id="choices"></div>
-   <div class="bar qbar"><div class="dots" id="qDots"></div><button class="more" id="qMore">どこを はしる？</button><button class="next" id="qNext">つぎへ</button></div>
+   <div class="bar"><div class="dots" id="qDots"></div><button class="next" id="qNext">つぎへ</button></div>
   </section>
 
   <section class="screen play" id="map">
@@ -391,7 +421,7 @@ main{position:relative;padding-bottom:14px;overflow-y:auto;min-height:0}
  </main>
 </div>
 <div class="sheet" id="sheet" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="dName">
- <div class="dhead"><div></div><div><h3 id="dName"></h3></div><button class="say" id="dSay" aria-label="もういちど きく"></button><button class="x" id="dClose" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+ <div class="dhead"><div></div><div><h3 id="dName"></h3></div><button class="say" id="dSay" aria-label="もういちど きく"></button><button class="x back" id="dClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>もどる</button></div>
  <div class="bigtrain"><img id="dImg" alt=""></div>
  <p class="now" id="dNow" hidden></p>
  <div class="box wbox"><h4>どこを はしって いるかな？</h4><div class="dmap" id="dMap"></div></div>
@@ -595,56 +625,82 @@ const TETSU=[
  {id:'ropeway',n:'ロープウェイ',lv:2,pin:[['あさひだけ',142.80,43.66],['くろだけ',142.94,43.72],['ふらの',142.36,43.33],['もいわやま',141.33,43.02],['おたる',140.98,43.18],['うすざん',140.83,42.55],['はこだてやま',140.70,41.76],['はっこうだ',140.86,40.66],['ざおう',140.42,38.15],['てんげんだい',140.15,37.72],['なす',139.97,37.12],['あけちだいら',139.53,36.73],['きぬがわ',139.72,36.82],['いかほ',138.92,36.50],['たにがわだけ',138.96,36.83],['つくばさん',140.10,36.22],['ほどさん',139.10,36.10],['よこはま',139.63,35.455],['はこね',139.02,35.24],['こまがたけ',139.00,35.21],['あたみ',139.08,35.10],['あわしま',138.88,35.05],['しもだ',138.94,34.68],['にほんだいら',138.46,34.97],['かんざんじ',137.65,34.75],['かちかちやま',138.77,35.50],['しょうせんきょう',138.57,35.73],['みのぶさん',138.43,35.37],['ゆざわ',138.81,36.94],['はっかいさん',138.87,37.08],['やひこやま',138.82,37.70],['りゅうおう',138.50,36.79],['つがいけ',137.85,36.77],['たてしな',138.30,36.08],['ちゅうおうアルプス',137.83,35.79],['たてやま',137.61,36.58],['しんほたか',137.58,36.28],['きんかざん',136.78,35.43],['ございしょ',136.42,35.02],['はちまんやま',136.08,35.14],['えいざん',135.83,35.06],['かつらぎさん',135.71,34.46],['よしの',135.86,34.37],['きのさき',134.83,35.62],['しょしゃざん',134.65,34.89],['ろっこうありま',135.25,34.80],['まや',135.21,34.74],['しんこうべ',135.19,34.71],['すまうら',135.10,34.64],['しょうどしま',134.25,34.52],['おのみち',133.20,34.41],['みやじま',132.32,34.28],['いわくにじょう',132.18,34.17],['おおひらやま',131.58,34.07],['びざん',134.53,34.07],['たいりゅうじ',134.58,33.89],['うんぺんじ',133.73,34.04],['いしづちさん',133.15,33.81],['まつやまじょう',132.77,33.85],['おくどうご',132.81,33.87],['べっぷ',131.43,33.29],['うんぜん',130.28,32.76],['ながさき',129.85,32.75],['せんすいきょう',131.17,32.90]],d:'そらに はった ロープに ぶらさがって、やまを のぼるよ。にほんじゅうに たくさん あるんだ。'},
  {id:'cable',n:'ケーブルカー',lv:2,pin:[['たっぴ',140.38,41.25],['つくばさん',140.10,36.21],['みたけさん',139.17,35.79],['たかおさん',139.25,35.63],['おおやま',139.25,35.42],['はこね',139.05,35.25],['じっこくとうげ',139.03,35.14],['たてやま',137.43,36.58],['くろべ',137.70,36.56],['あまのはしだて',135.19,35.57],['くらま',135.77,35.12],['えいざん',135.82,35.07],['さかもと',135.86,35.07],['いわしみず',135.70,34.88],['いこまやま',135.68,34.68],['にししぎ',135.65,34.62],['こうやさん',135.58,34.22],['ろっこう',135.26,34.73],['まや',135.21,34.72],['やくり',134.12,34.36],['さらくらやま',130.81,33.85],['ラクテンチ',131.47,33.28]],d:'ロープで ひっぱって、やまの さかみちを のぼるよ。おてらや じんじゃへ いく ために つくられた ものが おおいんだ。にほんには 22か所 あるよ。'},
  {id:'diesel',n:'ディーゼルしゃ',svg:'diesel',lv:2,pin:[['とうほく',140.4,39.3],['ちゅうごく',133.3,35.1],['きゅうしゅう',131.3,32.4]],d:'でんせんが なくても、エンジンで はしれるよ。いなかの せんろを たくさん はしって いるよ。'},
- {id:'sleeper',n:'しんだいれっしゃ',svg:'sleeper',lv:3,route:[[139.77,35.68],[138.39,34.97],[136.88,35.17],[135.5,34.73],[133.92,34.67],[133.05,35.47],[132.75,35.36]],pin:[['とうきょう',139.77,35.68],['いずもし',132.75,35.36],['たかまつ',134.05,34.35]],d:'ベッドで ねながら、よるに はしる れっしゃ。とうきょうから、しまねや かがわまで はしって いるよ。'},
+ {id:'sleeper',n:'サンライズ',svg:'sleeper',lv:3,route:[[139.77,35.68],[139.16,35.26],[138.39,34.97],[137.73,34.70],[136.88,35.17],[135.76,34.99],[135.5,34.73],[134.69,34.83],[133.92,34.67],[133.69,35.06],[133.33,35.43],[133.05,35.47],[132.75,35.36]],route2:[[133.92,34.67],[133.77,34.46],[133.86,34.32],[134.05,34.35]],pin:[['とうきょう',139.77,35.68],['おかやま',133.92,34.67],['いずもし',132.75,35.36],['たかまつ',134.05,34.35]],d:'ベッドで ねながら、よるに はしる しんだいれっしゃだよ。とうきょうから おかやままで つながって はしって、おかやまで 2つに わかれるよ。しまねの いずもしへ いくのが サンライズいずも、かがわの たかまつへ いくのが サンライズせと だよ。'},
  {id:'maglev',n:'リニア',svg:'maglev',lv:3,route:[[139.74,35.63],[138.57,35.52],[137.95,35.42],[136.88,35.17]],dash:true,pin:[['しながわ',139.74,35.63],['なごや',136.88,35.17]],d:'じしゃくの ちからで うかんで はしる、みらいの れっしゃ。いま、しながわから なごやまで つくって いるところだよ。'}
 ];
 TETSU.forEach(x=>{x.kind='tetsu';x.img=x.svg?null:IMG[x.id]});
 const ALLT=[...SKD,...DENSHA,...TETSU];
+
+/* なまえを かさならない ところに おく（みぎ→ひだり→した→うえ→ななめ→とおく の じゅんに ためす） */
+function placeLabels(items,{u=1,fs=17,dot=9,skip=false,avoid=[],bd=null,ring=9}={}){
+ const inB=r=>!bd||(r.x>=bd[0]&&r.y>=bd[1]&&r.x+r.w<=bd[0]+bd[2]&&r.y+r.h<=bd[1]+bd[3]);
+ const S=fs*u,boxes=items.map(q=>({x:q.x-dot*u,y:q.y-dot*u,w:2*dot*u,h:2*dot*u}));
+ avoid.forEach(p=>boxes.push({x:p[0]-3*u,y:p[1]-3*u,w:6*u,h:6*u}));
+ const over=r=>boxes.some(b=>r.x<b.x+b.w&&r.x+r.w>b.x&&r.y<b.y+b.h&&r.y+r.h>b.y);
+ return items.map(q=>{const a=q.x,b=q.y,tw=[...q.n].length*S*1.02+4*u,th=S*1.25,d=(dot+3)*u;
+  const O=[[a+d,b+S*.35,'start'],[a-d,b+S*.35,'end'],[a,b+d+S,'middle'],[a,b-d,'middle'],[a+d,b+d+S*.6,'start'],[a-d,b+d+S*.6,'end'],[a+d,b-d*.6,'start'],[a-d,b-d*.6,'end']];
+  /* ちかくに おけない ときは、すこしずつ とおくを ためす（せんで つなぐ） */
+  for(let k=2;k<=ring;k++)for(let t=0;t<16;t++){const ang=t/16*Math.PI*2,R=d+S*k*.9,ox=a+Math.cos(ang)*R,oy=b+Math.sin(ang)*R;O.push([ox,oy+S*.35,Math.cos(ang)>.3?'start':Math.cos(ang)<-.3?'end':'middle'])}
+  const R=o=>({x:o[2]=='start'?o[0]:o[2]=='end'?o[0]-tw:o[0]-tw/2,y:o[1]-S,w:tw,h:th});
+  let pick=O.find(o=>{const r=R(o);return inB(r)&&!over(r)});
+  if(!pick){if(skip)return '';pick=O.find(o=>inB(R(o)))||O[0]}
+  boxes.push(R(pick));
+  const far=Math.hypot(pick[0]-a,pick[1]-S*.35-b)>d*2.2;
+  return (far?`<path d="M${a} ${b}L${pick[0]} ${pick[1]-S*.35}" stroke="#173042" stroke-width="${1.2*u}" opacity=".5"/>`:'')+`<text class="lab" style="font-size:${S}px;stroke-width:${4*u}px" x="${pick[0]}" y="${pick[1]}" text-anchor="${pick[2]}">${q.n}</text>`}).join('');
+}
+/* しんかんせん・でんしゃが せんろの うえを いったり きたり する（いきと かえりで むきを かえる） */
+function mover(pts,img,u,id){
+let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  /* いきは すすむ ほうへ はなを むけ、かえりは ぎゃくむきに する（えは ひだりむき） */
+  /* くかんごとに すすむ むきを しらべる（ほぼ たてに すすむ くかんは まえの むきの まま） */
+  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const L=cum[cum.length-1]||1,sd=[];
+  for(let i=1;i<pts.length;i++){const dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1];sd.push(Math.hypot(dx,dy)<L*.06||Math.abs(dx)<Math.abs(dy)*.3?0:(dx>0?-1:1))}
+  let first=sd.find(v=>v)||1;const fw=[];let cur=first;for(const v of sd){if(v)cur=v;fw.push(cur)}
+  const bw=[];cur=-fw[fw.length-1];for(let i=sd.length-1;i>=0;i--){if(sd[i])cur=-sd[i];bw[i]=cur}
+  const ev=[[0,fw[0]]];for(let i=1;i<fw.length;i++)ev.push([.475*cum[i]/L,fw[i]]);
+  ev.push([.475,bw[bw.length-1]]);for(let i=bw.length-2;i>=0;i--)ev.push([.5+.475*(1-cum[i+1]/L),bw[i]]);ev.push([.975,fw[0]]);
+  const ev2=ev.filter((e,i)=>i==0||e[1]!=ev[i-1][1]||false).filter((e,i,a)=>i==0||e[1]!=a[i-1][1]);
+  const FV=ev2.map(e=>e[1]+' 1').join(';'),FK=ev2.map(e=>(+e[0].toFixed(4))).join(';');
+  const dur=Math.max(4,len/u/45).toFixed(1),pid='mv'+id+Math.random().toString(36).slice(2,7);
+  return `<path id="${pid}" d="M${pts.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="none"/><g class="mvtrain"><g><animateTransform attributeName="transform" type="scale" calcMode="discrete" values="${FV}" keyTimes="${FK}" dur="${dur}s" repeatCount="indefinite"/><g transform="scale(${u}) translate(-40 -30)" filter="drop-shadow(0 2px 1.5px rgba(0,0,0,.35))"><image href="${img}" width="80" height="28" preserveAspectRatio="xMidYMid meet"/></g></g><animateMotion dur="${dur}s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;.45;.5;.95;1" calcMode="linear"><mpath href="#${pid}"/></animateMotion></g>`;
+}
+const PINS={};
 function whereSVG(x){
  const J=MAP,KA=MAP.kanto;let h='';
  if(x.kind=='densha'){
   const pt=s=>merc(KA.P,s.lon,s.lat),P=x.r.map(pt),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
-  let vw=Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...ys)-Math.min(...ys))*KA.W/KA.H)*1.5+40;vw=Math.min(Math.max(vw,x.chika?120:200),KA.W);const vh=vw*KA.H/KA.W;
-  const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2,u=vw/KA.W;
+  const bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys),pad=Math.max(bw,bh)*.14+14,mm=x.chika?50:100;
+  let vw=Math.max(bw+2*pad,mm),vh=Math.max(bh+2*pad,mm*.6);const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2,u=Math.max(vw,vh)/KA.W;
   const pool=x.chika?CHIKA:DENSHA.filter(o=>!o.chika);
-  h=`<svg viewBox="${cx-vw/2} ${cy-vh/2} ${vw} ${vh}" role="img" aria-label="はしる ところ"><rect class="sea" x="-500" y="-500" width="${KA.W+1000}" height="${KA.H+1000}"/><path class="jp" d="${KA.path}" stroke-width="${u}"/>`+
+  h=`<svg viewBox="${cx-vw/2} ${cy-vh/2} ${vw} ${vh}" role="img" aria-label="はしる ところ"><rect class="sea" x="-3000" y="-3000" width="${KA.W+6000}" height="${KA.H+6000}"/><path class="jp" d="${KA.path}" stroke-width="${u}"/>`+
    pool.filter(o=>o!=x).map(o=>`<polyline points="${o.r.map(s=>pt(s).join(',')).join(' ')}" fill="none" stroke="#9aa5ad" stroke-opacity=".45" stroke-width="${3*u}" stroke-linejoin="round"/>`).join('')+
    `<polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="${12*u}" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${x.c}" stroke-width="${7*u}" stroke-linejoin="round" stroke-linecap="round"/>`+
-   x.e.map(s=>{const[a,b]=pt(s);return `<circle cx="${a}" cy="${b}" r="${7*u}" fill="#fff" stroke="#173042" stroke-width="${2.5*u}"/><text class="lab" style="font-size:${19*u}px;stroke-width:${4*u}px" x="${a+11*u}" y="${b-8*u}">${s.n}</text>`}).join('')+'</svg>';
+   x.e.map(s=>{const[a,b]=pt(s);return `<circle cx="${a}" cy="${b}" r="${7*u}" fill="#fff" stroke="#173042" stroke-width="${2.5*u}"/>`}).join('')+placeLabels(x.e.map(s=>{const[a,b]=pt(s);return{n:s.n,x:a,y:b}}),{u,fs:19,dot:8,avoid:P,bd:[cx-vw/2,cy-vh/2,vw,vh]})+mover(P,x.img,u*1.2,x.id)+'</svg>';
   return h;
  }
  const pj=(lon,lat)=>merc(J.jpP,lon,lat);
  let VB=`0 0 ${J.W} ${J.H}`;
  if(x.kind=='sk'){const P=x.ln.flatMap(l=>typeof l=='string'?RL[l].s:lineSeg(...l)).map(XY),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
-  let x0=Math.min(...xs)-80,x1=Math.max(...xs)+150,y0=Math.min(...ys)-60,y1=Math.max(...ys)+60;const mw=300;if(x1-x0<mw){const c=(x0+x1)/2;x0=c-mw/2;x1=c+mw/2}if(y1-y0<mw){const c=(y0+y1)/2;y0=c-mw/2;y1=c+mw/2}VB=`${x0} ${y0} ${x1-x0} ${y1-y0}`}
- if(x.pin){const P=x.pin.map(([n,lo,la])=>pj(lo,la)),ys=P.map(p=>p[1]);const y0=Math.min(0,Math.min(...ys)-40);const hh=J.H-y0,ww=J.W+120;VB=`-60 ${y0} ${ww} ${hh}`}
- h=`<svg viewBox="${VB}" role="img" aria-label="はしる ところ"><rect class="sea" x="-400" y="-400" width="${J.W+800}" height="${J.H+800}"/><path class="jp" d="${J.japan}"/>`;
+  let x0=Math.min(...xs)-90,x1=Math.max(...xs)+90,y0=Math.min(...ys)-45,y1=Math.max(...ys)+45;const mw=240;if(x1-x0<mw){const c=(x0+x1)/2;x0=c-mw/2;x1=c+mw/2}if(y1-y0<mw){const c=(y0+y1)/2;y0=c-mw/2;y1=c+mw/2}VB=`${x0} ${y0} ${x1-x0} ${y1-y0}`;var SKB=[x0,y0,x1-x0,y1-y0]}
+ if(x.pin||x.route){const P=[...(x.pin||[]).map(([n,lo,la])=>pj(lo,la)),...(x.route||[]).map(p=>pj(...p)),...(x.route2||[]).map(p=>pj(...p))],xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);let x0=Math.min(...xs)-110,x1=Math.max(...xs)+110,y0=Math.min(...ys)-50,y1=Math.max(...ys)+50;const m=220;if(x1-x0<m){const c=(x0+x1)/2;x0=c-m/2;x1=c+m/2}if(y1-y0<m){const c=(y0+y1)/2;y0=c-m/2;y1=c+m/2}VB=`${x0} ${y0} ${x1-x0} ${y1-y0}`;var TB2=[x0,y0,x1-x0,y1-y0]}
+ h=`<svg viewBox="${VB}" role="img" aria-label="はしる ところ"><rect class="sea" x="-3000" y="-3000" width="${J.W+6000}" height="${J.H+6000}"/><path class="jp" d="${J.japan}"/>`;
  const lineAll=(c,w,op)=>Object.values(RL).map(l=>`<polyline points="${l.s.map(i=>XY(i).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${op}" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
  if(x.kind=='sk'){
   const segs=x.ln.map(l=>typeof l=='string'?RL[l].s:lineSeg(...l));
   h+=lineAll('#9aa5ad',3,.5)+segs.map(s=>`<polyline points="${s.map(i=>XY(i).join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${s.map(i=>XY(i).join(',')).join(' ')}" fill="none" stroke="var(--red)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
   const ends=[...new Set([segs[0][0],...segs.map(s=>s[s.length-1])])];
-  const LEFT=new Set(['akita','yamagata','niigata','nagano','kanazawa','tsuruga','hakata','kagoshima','nagasaki']);
-  h+=ends.map(id=>{const[a,b]=XY(id),l=LEFT.has(id);return `<circle cx="${a}" cy="${b}" r="6" fill="#fff" stroke="#173042" stroke-width="2.5"/><text class="lab big" x="${l?a-9:a+9}" y="${b-8}"${l?' text-anchor="end"':''}>${sname(id)}</text>`}).join('');
+  h+=ends.map(id=>{const[a,b]=XY(id);return `<circle cx="${a}" cy="${b}" r="6" fill="#fff" stroke="#173042" stroke-width="2.5"/>`}).join('')+placeLabels(ends.map(id=>{const[a,b]=XY(id);return{n:sname(id),x:a,y:b}}),{fs:17,dot:7,avoid:segs.flat().map(XY),bd:SKB});
   /* しんかんせんが せんろの うえを いったり きたり する */
   let chain=[...segs[0]];for(const s of segs.slice(1))if(s[0]==chain[chain.length-1])chain.push(...s.slice(1));
-  const pts=chain.map(XY);let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
-  const dur=Math.max(4,len/45).toFixed(1),pid='mv'+x.id+Math.random().toString(36).slice(2,7);
-  h+=`<path id="${pid}" d="M${pts.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="none"/><g class="mvtrain"><g transform="translate(-34 -26)"><rect x="-3" y="-3" width="74" height="30" rx="8" fill="#fff" stroke="#173042" stroke-width="2"/><image href="${x.img}" width="68" height="24" preserveAspectRatio="xMidYMid meet"/></g><animateMotion dur="${dur}s" repeatCount="indefinite" keyPoints="0;1;1;0;0" keyTimes="0;.45;.5;.95;1" calcMode="linear"><mpath href="#${pid}"/></animateMotion></g>`;
+  h+=mover(chain.map(XY),x.img,1,x.id);
  }
  if(x.all)h+=lineAll('#fff',9,1)+lineAll('#8b5a2b',5,1);
- if(x.route)h+=`<polyline points="${x.route.map(p=>pj(...p).join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><polyline points="${x.route.map(p=>pj(...p).join(',')).join(' ')}" fill="none" stroke="var(--red)" stroke-width="5" stroke-linejoin="round"${x.dash?' stroke-dasharray="8 6"':''}/>`;
+ for(const [rt,col] of [[x.route,'var(--red)'],[x.route2,'#e58a1f']])if(rt)h+=`<polyline points="${rt.map(p=>pj(...p).join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${rt.map(p=>pj(...p).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"${x.dash?' stroke-dasharray="8 6"':''}/>`;
  if(x.pin){
-  /* ちかい ピンどうしは、なまえを みぎ・ひだり・した・うえに ずらして かさならないように する */
-  const P=x.pin.map(([n,lon,lat])=>({n,p:pj(lon,lat)})),boxes=[];
-  const hit=(r)=>boxes.some(b=>r.x<b.x+b.w&&r.x+r.w>b.x&&r.y<b.y+b.h&&r.y+r.h>b.y);
-  P.forEach(q=>boxes.push({x:q.p[0]-9,y:q.p[1]-9,w:18,h:18}));
-  h+=P.map(q=>`<circle cx="${q.p[0]}" cy="${q.p[1]}" r="8" fill="var(--red)" stroke="#fff" stroke-width="3"/>`).join('');
-  h+=P.map(q=>{const[a,b]=q.p,tw=q.n.length*20+6,th=22;
-   const opts=[[a+12,b+6,'start'],[a-12,b+6,'end'],[a,b+28,'middle'],[a,b-14,'middle'],[a+12,b+26,'start'],[a-12,b+26,'end'],[a+12,b-14,'start'],[a-12,b-14,'end'],[a+14,b+46,'start'],[a-14,b+46,'end'],[a+14,b-32,'start'],[a-14,b-32,'end'],[a+60,b+6,'start'],[a-60,b+6,'end']];
-   let pick=P.length>12?null:opts[0];for(const o of opts){const x0=o[2]=='start'?o[0]:o[2]=='end'?o[0]-tw:o[0]-tw/2,r={x:x0,y:o[1]-th+4,w:tw,h:th};
-    const own=boxes.findIndex(b=>b.x==a-9&&b.y==b-9);if(!boxes.some(bx=>!(bx.x==a-9&&bx.y==b-9)&&r.x<bx.x+bx.w&&r.x+r.w>bx.x&&r.y<bx.y+bx.h&&r.y+r.h>bx.y)){pick=o;boxes.push(r);break}}
-   if(!pick)return '';const far=Math.hypot(pick[0]-a,pick[1]-6-b)>40;return (far?`<path d="M${a} ${b}L${pick[0]} ${pick[1]-6}" stroke="#173042" stroke-width="1.2" opacity=".5"/>`:'')+`<text class="lab big" x="${pick[0]}" y="${pick[1]}" text-anchor="${pick[2]}">${q.n}</text>`}).join('');
+  const P=x.pin.map(([n,lon,lat])=>{const p=pj(lon,lat);return{n,x:p[0],y:p[1]}});
+  PINS[x.id]={P,fs:P.length>30?13:15,skip:P.length>12};
+  h+=`<g class="pinlayer" data-k="${x.id}">`+P.map(q=>`<circle cx="${q.x}" cy="${q.y}" r="8" fill="var(--red)" stroke="#fff" stroke-width="3"/>`).join('')+placeLabels(P,{fs:PINS[x.id].fs,dot:8,skip:P.length>40,bd:TB2})+'</g>';
  }
  h+='</svg>';
  if(x.pin&&x.pin.length>12)h+=`<p class="pcount">ぜんぶで ${x.pin.length}か所</p><div class="pchips">${[...x.pin].sort((p,q)=>q[2]-p[2]).map(p=>`<span>${p[0]}</span>`).join('')}</div>`;
@@ -752,7 +808,7 @@ const LINES={
   res:g=>g==ROUND?'すごいね！ ぜんぶ せいかいだよ！':g>=3?`よく できました！ ほしが、${g}こ もらえたよ！`:`がんばったね！ ほしが、${g}こ もらえたよ！`}
 };
 const L=()=>LINES[style];
-const RAIL_YOMI=[['はしりはじめた','走り始めた'],['はしって','走って'],['はしった','走った'],['はしる','走る'],['はしれる','走れる'],['とうかいどうしんかんせん','とうかいどう新幹線'],['とうかいどうせん','とうかいどう線'],['さいきょうせん','さいきょう線'],['しんかんせん','新幹線'],['でんしゃ','電車'],['れっしゃ','列車'],['えきは','駅は'],['えきに','駅に'],['えきだ','駅だ'],['えきまで','駅まで'],['えきで','駅で'],['えきを','駅を'],['えきと','駅と'],['えきが','駅が'],
+const RAIL_YOMI=[['サンライズいずも','サンライズ出雲'],['サンライズせと','サンライズ瀬戸'],['しんだいれっしゃ','寝台列車'],['おかやままで','岡山まで'],['おかやまで','岡山で'],['わかれる','分かれる'],['はしりはじめた','走り始めた'],['はしって','走って'],['はしった','走った'],['はしる','走る'],['はしれる','走れる'],['とうかいどうしんかんせん','とうかいどう新幹線'],['とうかいどうせん','とうかいどう線'],['さいきょうせん','さいきょう線'],['しんかんせん','新幹線'],['でんしゃ','電車'],['れっしゃ','列車'],['えきは','駅は'],['えきに','駅に'],['えきだ','駅だ'],['えきまで','駅まで'],['えきで','駅で'],['えきを','駅を'],['えきと','駅と'],['えきが','駅が'],
  ['WIN','ウィン'],['2かいだて','2階建て'],['しゃりょう','車両'],['しけんよう','試験用'],['じそく','時速'],['せんろ','線路'],['しらべる','調べる'],['やまのてせん','やまのて線'],['けいひんとうほくせん','京浜東北線'],['ちゅうおうせん','中央線'],['そうぶせん','総武線'],['けいようせん','京葉線'],['じょうばんせん','常磐線'],['さいきょうせん','さいきょう線'],['よこはません','横浜線'],['とうかいどうせん','とうかいどう線'],['なんぶせん','南武線'],['むさしのせん','武蔵野線'],['よこすかせん','横須賀線'],['とうほくせん','東北線'],
  ['とうかいどうしんかんせん','とうかいどう新幹線'],['さんようしんかんせん','山陽新幹線'],['とうほくしんかんせん','東北新幹線'],['やまがたしんかんせん','山形新幹線'],['あきたしんかんせん','秋田新幹線'],['いんたい','引退'],['きゅうしゅうしんかんせん','九州新幹線'],['ちかてつ','地下鉄'],['ぎんざせん','銀座線'],['まるのうちせん','丸ノ内線'],['ひびやせん','日比谷線'],['とうざいせん','東西線'],['ちよだせん','千代田線'],['はんぞうもんせん','半蔵門線'],['おおえどせん','大江戸線'],['あさくさせん','浅草線'],['みたせん','三田線'],['なんぼくせん','南北線'],['ゆうらくちょうせん','有楽町線'],['しんじゅくせん','新宿線'],['ふくとしんせん','副都心線'],['みなとみらいせん','みなとみらい線'],['ひがしと にし','東と西'],['みなみと きた','南と北'],['どういろ','銅色'],['トキ','朱鷺'],['ロープウェイ','ロープウェイ'],['ディーゼルしゃ','ディーゼル車'],['とくべつに','特別に'],['ところどころ','ところどころ'],['きいろ','黄色'],['あかい','赤い'],['あおい','青い'],['にほんじゅう','日本中'],['そらに','空に'],['じょうききかんしゃ','ジョウキキカンシャ'],['ろめんでんしゃ','路面電車'],['かもつれっしゃ','貨物列車'],['しんだいれっしゃ','寝台列車'],['とっきゅう','特急'],['せきたん','石炭'],['ゆげ','湯気'],['どうろ','道路'],
  ['にもつ','荷物'],['じしゃく','磁石'],['みらい','未来'],['でんせん','電線'],['さかみち','坂道'],['やまの','山の'],['ゆうめい','有名'],['いちばん','一番'],['まいにち','毎日'],['くるま','車'],['よるに','夜に'],['つれて','連れて'],['ぐらい','ぐらい']];
@@ -903,7 +959,7 @@ function finish(){
 /* ---- でんしゃ あて ---- */
 function askTrain(){
  cur=queue[qi];firstTry=true;locked=false;$('#qNext').classList.remove('show');dots($('#qDots'));
- $('#qMore').classList.remove('show');
+
  const n=Math.min(lv,4),opts=shuffle([cur,...shuffle(tpool().filter(t=>t!=cur)).slice(0,n-1)]);
  const box=$('#choices');box.className='choices tc n'+opts.length+' '+CATS[cat].ar;
  box.innerHTML=opts.map(t=>`<button class="fc" data-id="${t.id}" aria-label="のりもの"><img src="${pic(t)}" alt=""></button>`).join('');
@@ -911,11 +967,11 @@ function askTrain(){
 }
 $('#choices').onclick=e=>{const b=e.target.closest('.fc');if(!b||locked)return;const t=XB[b.dataset.id];
  if(t==cur){locked=true;b.classList.add('yes');$$('#choices .fc').forEach(x=>x!=b&&x.classList.add('no'));good();confetti();if(firstTry){got++;addStar()}
-  $('#qQ').innerHTML=`せいかい！<small>${esc(cur.n)}</small>`;say(L().trainOK(cur.n)+(cat=='sk'?' '+cur.d:''));$('#qNext').classList.add('show');$('#qMore').classList.toggle('show',cat!='sk');
-  if(cat=='sk'){const c=cur;setTimeout(()=>{if(cur!=c)return;const box=$('#choices');box.className='skmapbox';box.innerHTML=`<div class="skside"><img src="${pic(c)}" alt=""><b>${esc(c.n)}</b><span class="now ${c.now?'yes':'no'}">${c.now?'いまも はしっているよ':'もう はしって いないよ'}</span></div><div class="skmap">${whereSVG(c)}</div>`},900)}}
+  $('#qQ').innerHTML=`せいかい！<small>${esc(cur.n)}</small>`;say(L().trainOK(cur.n)+' '+cur.d);$('#qNext').classList.add('show');
+  {const c=cur;setTimeout(()=>{if(cur!=c)return;const box=$('#choices');box.className='skmapbox';box.innerHTML=`<div class="skside"><img src="${pic(c)}" alt=""><b>${esc(c.n)}</b>${c.kind=='sk'?`<span class="now ${c.now?'yes':'no'}">${c.now?'いまも はしっているよ':'もう はしって いないよ'}</span>`:''}</div><div class="skmap">${whereSVG(c)}</div>`;const mp=box.querySelector('.skmap');fitSVG(mp);fitRO.observe(mp)},900)}}
  else{firstTry=false;bad();b.classList.add('shake');setTimeout(()=>b.classList.add('no'),380);say(L().trainNG(t.n))}};
 $('#qNext').onclick=()=>{qi++;qi<ROUND?askTrain():finish()};
-$('#qMore').onclick=()=>openDetail(cur);
+
 
 /* ---- えきを さがそう ---- */
 const M=makeMap($('#mapSvg'),{onTap:id=>stTap(id)});
@@ -936,8 +992,10 @@ function stTap(id){
 $('#mNext').onclick=()=>{qi++;qi<ROUND?askSt():finish()};
 
 /* ---- でんしゃで おでかけ ---- */
+const RIMG={'はやぶさ':'e5','やまびこ':'e5','こまち':'e6','つばさ':'e3','とき':'e7','かがやき':'e7','のぞみ':'n700ms','ひかり':'n700ms','さくら':'n700ms','みずほ':'n700ms','かもめ':'n700ms'};
+const rideImg=t=>RIMG[t]?IMG[RIMG[t]]:timg(TB.tokkyu);
 const RM=makeMap($('#rideSvg'),{emoji:true,onTap:id=>{if(id)ride(id);else say(L().none())}});
-let rideTok=0,seen=new Set();
+let rideTok=0,seen=new Set(),rideFl=1;
 function startRide(){
  rideTok++;show('ride','でんしゃで おでかけ');RM.reset();seen=new Set();$$('#rideSvg .st').forEach(g=>g.classList.remove('hit'));
  $('#rEmo').classList.add('none');$('#rQ').innerHTML='いきたい えきを さわってね<small>とうきょうから でんしゃが はしるよ</small>';$('#rCount').textContent=`いった えき 0 ／ ${SIDS.length-1}`;say(L().rideIntro);
@@ -958,7 +1016,7 @@ function ride(id){
  const draw=(li,d)=>{let h='';legs.forEach((LG,i)=>{if(i<li)h+=`<polyline points="${LG.xy.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
    else if(i==li){const p=[];for(let k=0;k<LG.xy.length&&LG.cum[k]<=d;k++)p.push(LG.xy[k]);p.push(at(LG,d));h+=`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`}});
   (s.tr||[]).forEach(t=>{const[x,y]=XY(t);h+=`<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#173042" stroke-width="2.5"/><text class="lab" x="${x-10}" y="${y+4}" text-anchor="end">${esc(sname(t))}</text>`});
-  if(li<legs.length){const[x,y]=at(legs[li],d);h+=`<g transform="translate(${x} ${y})"><circle r="17" fill="#fff" stroke="${legs[li].col}" stroke-width="3"/><image href="${timg(/リレー/.test(legs[li].t)?TB.tokkyu:TB.shinkansen)}" x="-15" y="-6" width="30" height="11"/></g>`}
+  if(li<legs.length){const[x,y]=at(legs[li],d),np=at(legs[li],Math.min(legs[li].len,d+3)),pp=at(legs[li],Math.max(0,d-3)),ddx=np[0]-pp[0],ddy=np[1]-pp[1];if(Math.abs(ddx)>=Math.abs(ddy)*.3&&Math.abs(ddx)>0.01)rideFl=ddx>0?-1:1;const fl=rideFl;h+=`<g transform="translate(${x} ${y}) scale(${fl} 1)"><image href="${rideImg(legs[li].t)}" x="-30" y="-12" width="60" height="21" style="filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.35))"/></g>`}
   RM.fx().innerHTML=h};
  function leg(i){const LG=legs[i],ms=reduce?300:clamp(LG.len*14,1800,6500),t0=performance.now()+(i?0:1200);
   const step=now=>{if(tok!=rideTok)return;const e=clamp((now-t0)/ms,0,1),k=e<.5?2*e*e:1-(-2*e+2)**2/2;draw(i,k*LG.len);
@@ -971,6 +1029,35 @@ function ride(id){
 }
 $('#rRand').onclick=()=>{const rest=SIDS.filter(i=>i!='tokyo'&&!seen.has(i));ride(pick(rest.length?rest:SIDS.filter(i=>i!='tokyo')))};
 
+/* ちずを いれものの かたちに あわせて ひろげ、できるだけ おおきく みせる */
+function fitSVG(box){const s=box&&box.querySelector('svg');if(!s)return;const vb=s.getAttribute('viewBox');if(!vb)return;
+ if(!s.dataset.vb)s.dataset.vb=vb;const[x,y,w,h]=s.dataset.vb.split(/\s+/).map(Number),r=s.getBoundingClientRect();
+ const ca=r.width/Math.max(1,r.height);if(!isFinite(ca)||ca<=0||!r.width)return;
+ let W2=w,H2=h;if(w/h<ca)W2=h*ca;else H2=w/ca;const nb=[x-(W2-w)/2,y-(H2-h)/2,W2,H2];
+ s.dataset.base=nb.join(' ');s.setAttribute('viewBox',nb.join(' '));drawPins(s);attachZoom(s)}
+/* ばしょの てんと なまえを、いまの おおきさに あわせて かきなおす（かくだいすると なまえが ぜんぶ でる） */
+function drawPins(s){const g=s.querySelector('.pinlayer');if(!g)return;const d=PINS[g.dataset.k];if(!d)return;
+ const vb=s.getAttribute('viewBox').split(/\s+/).map(Number),base=(s.dataset.base||'').split(/\s+/).map(Number),sc=base[2]?vb[2]/base[2]:1,W=s.getBoundingClientRect().width||600,pxB=Math.max(11,d.fs*W/base[2]),px=Math.min(24,pxB*Math.pow(sc,-.4)),u=px/(d.fs*W/vb[2]);/* かくだい すると もじも おおきく（さいだい 24px） *//* かくだい すると もじも おおきく なる（ちずより すこし ゆっくり） */
+ g.innerHTML=d.P.map(q=>`<circle cx="${q.x}" cy="${q.y}" r="${8*u}" fill="var(--red)" stroke="#fff" stroke-width="${3*u}"/>`).join('')+placeLabels(d.P,{u,fs:d.fs,dot:8,skip:d.P.length>12,ring:d.P.length>12?3:9,bd:vb})}
+/* ちずを ゆびで ひろげる・うごかす（2ほんゆび・ホイール・＋−ボタン） */
+function attachZoom(s){if(s.dataset.zoom)return;s.dataset.zoom=1;const box=s.parentElement;
+ if(!box.querySelector('.mz')){box.style.position='relative';box.insertAdjacentHTML('beforeend','<div class="mz"><button data-mz="1.6" aria-label="おおきく">+</button><button data-mz="0.625" aria-label="ちいさく">−</button><button data-mz="0" aria-label="もとに もどす"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M12 4v16"/></svg></button></div>')}
+ const get=()=>s.getAttribute('viewBox').split(/\s+/).map(Number),base=()=>s.dataset.base.split(/\s+/).map(Number);
+ let raf=0;const set=v=>{const b=base(),w=Math.max(b[2]/14,Math.min(b[2],v[2])),h=w*b[3]/b[2];
+  let x=v[0]+(v[2]-w)/2,y=v[1]+(v[3]-h)/2;x=Math.max(b[0],Math.min(b[0]+b[2]-w,x));y=Math.max(b[1],Math.min(b[1]+b[3]-h,y));
+  s.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>drawPins(s))};
+ const toV=(cx,cy)=>{const r=s.getBoundingClientRect(),v=get();return[v[0]+(cx-r.left)/r.width*v[2],v[1]+(cy-r.top)/r.height*v[3]]};
+ const zoomAt=(f,cx,cy)=>{const v=get(),[px,py]=toV(cx,cy),w=v[2]/f,h=v[3]/f;set([px-(px-v[0])/f,py-(py-v[1])/f,w,h])};
+ const pts=new Map();let pinch=null;
+ s.addEventListener('pointerdown',e=>{try{s.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size==2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
+ s.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p0=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size==2&&pinch){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);pinch.d=d;return}
+  if(pts.size==1){const r=s.getBoundingClientRect(),v=get();set([v[0]-(e.clientX-p0.x)/r.width*v[2],v[1]-(e.clientY-p0.y)/r.height*v[3],v[2],v[3]])}});
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up);
+ s.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+ box.querySelector('.mz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=+b.dataset.mz,r=s.getBoundingClientRect();if(!f){s.setAttribute('viewBox',s.dataset.base);drawPins(s);return}zoomAt(f,r.left+r.width/2,r.top+r.height/2)};
+}
+const fitRO=new ResizeObserver(es=>es.forEach(e=>fitSVG(e.target)));
 /* ---- ずかん ---- */
 function startGallery(){
  show('gallery','のりもの ずかん');
@@ -985,7 +1072,7 @@ function openDetail(x){
  dCur=x;lastFocus=document.activeElement;
  $('#dName').textContent=x.n;$('#dImg').src=pic(x);$('#dImg').parentElement.className='bigtrain '+(x.kind=='tetsu'?'box':'');
  $('#dNow').hidden=x.kind!='sk';$('#dNow').textContent=x.now?'いまも はしっているよ':'もう はしって いないよ（いんたい）';$('#dNow').className='now '+(x.now?'yes':'no');
- $('#dMap').innerHTML=whereSVG(x);
+ $('#dMap').innerHTML=whereSVG(x);$('#sheet').hidden=false;fitSVG($('#dMap'));fitRO.observe($('#dMap'));
  $('#sheet').hidden=false;$('#dClose').focus();say(detailSay(x));
 }
 $('#tgrid').onclick=e=>{const b=e.target.closest('.tcard');if(!b)return;const x=XB[b.dataset.id];$('#gQ').innerHTML=esc(x.n);openDetail(x)};
